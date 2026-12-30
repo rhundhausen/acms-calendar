@@ -1,0 +1,7 @@
+<header class="site">
+  <a class="logo" href="{{ site.Params.organizationURL }}"><img src="{{ "img/acms-logo.jpg" | relURL }}" alt="{{ site.Params.organization }} home" width="124" height="60"></a>
+  <h1>{{ site.Title }}</h1>
+  {{ range site.Menus.main }}
+  <a class="site-link" href="{{ .URL }}">{{ .Name }}</a>
+  {{ end }}
+</header>

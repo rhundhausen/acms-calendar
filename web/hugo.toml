@@ -1,0 +1,27 @@
+baseURL = 'https://calendar.accentient.com/'
+locale = 'en-US'
+title = 'Medical Community Calendar'
+disableKinds = ['taxonomy', 'term', 'rss', 'section']
+
+[params]
+  # Asks search engines not to list the site. Set to false once ACMS makes it official.
+  noindex = true
+  description = 'Events for physicians and the medical community in the Boise area, from the Ada County Medical Society.'
+  organization = 'Ada County Medical Society'
+  organizationURL = 'https://adamedicalsociety.org/'
+  submitURL = 'https://form.jotform.com/91744926263161'
+
+[[menus.main]]
+  name = 'ACMS website'
+  url = 'https://adamedicalsociety.org/'
+  weight = 10
+
+# Setting any mount replaces Hugo's default for that folder, so static is listed as well.
+[module]
+  [[module.mounts]]
+    source = 'static'
+    target = 'static'
+  # Publish only the calendar's events. review.json and sources/ stay out of the site.
+  [[module.mounts]]
+    source = '../data/events.json'
+    target = 'static/data/events.json'

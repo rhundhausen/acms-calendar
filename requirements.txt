@@ -1,0 +1,6 @@
+beautifulsoup4==4.15.0
+icalendar==7.3.3
+nh3==0.3.8
+recurring-ical-events==3.10.3
+requests==2.32.5
+tzdata==2026.6

@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="{{ site.Language.Locale }}">
+<head>
+  {{ partial "head.html" . }}
+</head>
+<body>
+  <a class="skip" href="#calendar">Skip to calendar</a>
+  {{ partial "header.html" . }}
+  {{ block "main" . }}{{ end }}
+</body>
+</html>

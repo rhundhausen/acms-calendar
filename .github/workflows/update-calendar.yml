@@ -1,0 +1,84 @@
+name: Update calendar
+
+# Nightly, or on demand: collect events, save the data, deploy the site.
+# On a push that changes the site: deploy only.
+on:
+  schedule:
+    - cron: '0 9 * * *' # 2 a.m. in Boise (3 a.m. in summer)
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'web/**'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-calendar
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main # a queued run picks up data saved by the run before it
+
+      - uses: actions/setup-python@v6
+        if: github.event_name != 'push'
+        with:
+          python-version: '3.14'
+          cache: pip
+          cache-dependency-path: requirements*.txt
+
+      - name: Test the ingestion script
+        if: github.event_name != 'push'
+        run: |
+          pip install -r requirements-dev.txt
+          python -m pytest -q
+
+      # A failed source keeps its last good events, so the rest is still saved and deployed.
+      # The last step then marks the run as failed, so someone hears about it.
+      - name: Collect events
+        id: ingest
+        if: github.event_name != 'push'
+        continue-on-error: true
+        run: python -m ingest
+
+      - name: Save the data
+        if: github.event_name != 'push'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data
+          git diff --cached --quiet || git commit -m 'Update calendar events'
+          git push
+
+      - uses: peaceiris/actions-hugo@v3
+        with:
+          hugo-version: '0.162.1'
+          extended: true
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+
+      - name: Test the site
+        run: node --test web/tests/*.test.js
+
+      # wrangler runs the Hugo build itself (see [build] in web/wrangler.toml).
+      - name: Deploy to Cloudflare
+        working-directory: web
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4 deploy
+
+      - name: Report a source that failed
+        if: steps.ingest.outcome == 'failure'
+        run: |
+          echo '::error::At least one event source failed. See the "Collect events" step.'
+          exit 1

@@ -1,0 +1,25 @@
+{{ define "main" }}
+{{ partial "toolbar.html" . }}
+
+<div class="layout">
+  <aside id="sidebar" aria-label="Date picker and calendars">
+    <section id="mini"></section>
+    <section>
+      <h3>Calendars</h3>
+      <div id="groups"></div>
+    </section>
+    <a class="primary" href="{{ site.Params.submitURL }}" target="_blank" rel="noopener">Submit an event</a>
+    <p class="note" id="updated"></p>
+  </aside>
+  <main id="calendar" tabindex="-1" data-events="{{ "data/events.json" | relURL }}"><p class="message">Loading events...</p><noscript><p class="message">The calendar needs JavaScript. You can also see events on the <a href="{{ site.Params.organizationURL }}">{{ site.Params.organization }} website</a>.</p></noscript></main>
+</div>
+
+<dialog id="details" aria-labelledby="details-title"></dialog>
+<dialog id="more" aria-labelledby="more-title"></dialog>
+
+{{ range slice "js/lib.js" "js/app.js" }}
+{{ with resources.Get . | minify | fingerprint }}
+<script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}"></script>
+{{ end }}
+{{ end }}
+{{ end }}
