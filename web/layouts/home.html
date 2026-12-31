@@ -11,7 +11,7 @@
     <a class="primary" href="{{ site.Params.submitURL }}" target="_blank" rel="noopener">Submit an event</a>
     <p class="note" id="updated"></p>
   </aside>
-  <main id="calendar" tabindex="-1" data-events="{{ "data/events.json" | relURL }}"><p class="message">Loading events...</p><noscript><p class="message">The calendar needs JavaScript. You can also see events on the <a href="{{ site.Params.organizationURL }}">{{ site.Params.organization }} website</a>.</p></noscript></main>
+  <main id="calendar" tabindex="-1" data-events="{{ (resources.Get "data/events.json").RelPermalink }}"><p class="message">Loading events...</p><noscript><p class="message">The calendar needs JavaScript. You can also see events on the <a href="{{ site.Params.organizationURL }}">{{ site.Params.organization }} website</a>.</p></noscript></main>
 </div>
 
 <dialog id="details" aria-labelledby="details-title"></dialog>

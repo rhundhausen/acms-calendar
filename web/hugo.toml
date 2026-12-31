@@ -16,12 +16,14 @@ disableKinds = ['taxonomy', 'term', 'rss', 'section']
   url = 'https://adamedicalsociety.org/'
   weight = 10
 
-# Setting any mount replaces Hugo's default for that folder, so static is listed as well.
+# Setting any mount replaces Hugo's default for that folder, so assets is listed as well.
 [module]
   [[module.mounts]]
-    source = 'static'
-    target = 'static'
-  # Publish only the calendar's events. review.json and sources/ stay out of the site.
+    source = 'assets'
+    target = 'assets'
+  # The calendar's events, published by layouts/home.html. review.json and sources/ stay out
+  # of the site. Mounted as an asset because "hugo server" crashes when a static file mounted
+  # from outside the site changes.
   [[module.mounts]]
     source = '../data/events.json'
-    target = 'static/data/events.json'
+    target = 'assets/data/events.json'
